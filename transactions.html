@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>История транзакций — HostVPS</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="cabinet">
+
+<header class="topbar">
+  <a href="index.html#home" class="logo">HostVPS</a>
+  <nav>
+    <ul class="menu">
+      <li><a href="index.html#home">Главная</a></li>
+      <li><a href="cabinet.html">Кабинет</a></li>
+      <li><a href="transactions.html" aria-current="page">Транзакции</a></li>
+    </ul>
+  </nav>
+  <div class="user"><span id="user-email"></span> <a href="index.html#login">Выйти</a></div>
+</header>
+
+<main class="wrap">
+  <h1>История транзакций</h1>
+
+  <section class="stats four">
+    <div class="card"><p class="label">Всего транзакций</p><p class="value" id="t-count">…</p><p class="hint" id="t-hint"></p></div>
+    <div class="card"><p class="label">Расходы в месяц</p><p class="value" id="t-spend">…</p><p class="hint" id="t-names"></p></div>
+    <div class="card"><p class="label">Всего пополнений</p><p class="value plus" id="t-in">…</p></div>
+    <div class="card"><p class="label">Всего списаний</p><p class="value minus" id="t-out">…</p></div>
+  </section>
+
+  <section class="panel">
+    <h2>Операции по балансу</h2>
+    <p class="sub">Пополнения и списания за услуги</p>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th scope="col">ID</th><th scope="col">Тип</th><th scope="col">Сумма</th><th scope="col">Статус</th><th scope="col">Описание</th><th scope="col">Дата</th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">© 2026 HostVPS</footer>
+
+<script>
+const DB_KEY = 'hostvps_db_v1';
+function seedDb() {
+  const now = Date.now(), H = 36e5, D = 24 * H;
+  const ago = h => new Date(now - h * H).toISOString();
+  const toUtc = s => {
+    const [d, t] = s.split(' '), [dd, mm, yy] = d.split('.'), [hh, mi] = t.split(':');
+    return new Date(Date.UTC(+yy, mm - 1, +dd, +hh, +mi)).toISOString();
+  };
+  const db = {
+    users: [{ id: 1, email: 'name@example.com', password: 'password', full_name: 'Демо-пользователь', role: 'user', balance: 2250, created_at: ago(24 * 70), is_active: true }],
+    servers: [], events: [], backups: [], txs: [],
+    next: { user: 2, server: 1, event: 1, backup: 1, tx: 1 }
+  };
+  const raw = [
+    ['fra-01', 'core-2', 'Germany DC1', 'Ubuntu Server 24.04 LTS', '203.0.113.14', '2001:db8:a1::1/64', 10, 18 * 24 + 19,
+      [['Создан резервный бэкап', 11], ['Сервер перезагружен', 27], ['Оплачен тариф Core-2', 24 * 39]], [[3.1, 11], [3.0, 35]]],
+    ['ams-02', 'core-1-lite', 'Netherlands DC1', 'Debian 12 Bookworm', '203.0.113.52', '2001:db8:b2::1/64', 23, 7 * 24 + 2,
+      [['Создан резервный бэкап', 11], ['Оплачен тариф Core-1 Lite', 24 * 26]], [[1.3, 11]]],
+    ['fra-03', 'core-1', 'Germany DC2', 'Ubuntu Server 22.04 LTS', '198.51.100.7', '2001:db8:c3::1/64', 5, null,
+      [['Сервер выключен', 48], ['Оплачен тариф Core-1', 24 * 45]], [[1.5, 24 * 16]]]
+  ];
+  for (const [name, plan, loc, os, ip4, ip6, days, up, evs, bks] of raw) {
+    const id = db.next.server++;
+    db.servers.push({
+      id, user_id: 1, plan_slug: plan, name, location: loc, os, is_on: up !== null, ip4, ip6,
+      backups: false, extra_ips: 0, extra_ip4: [], ssh_keys: [], period: 'month', auto_renew: true,
+      is_suspended: false, root_password: 'DemoRootPwd1234567890abcd', started_at: up !== null ? ago(up) : null,
+      created_at: ago(24 * 70), updated_at: null, next_payment: new Date(now + days * D).toISOString()
+    });
+    for (const [text, h] of evs) db.events.push({ id: db.next.event++, server_id: id, text, created_at: ago(h) });
+    for (const [gb, h] of bks) db.backups.push({ id: db.next.backup++, server_id: id, size_gb: gb, kind: 'manual', created_at: ago(h) });
+  }
+  const CARD = 'Оплата банковской картой', SBP = 'Оплата через СБП / QR-код';
+  const rawTxs = [
+    ['topup', 500, 'pending', CARD, '25.11.2026 10:12', 'card'],
+    ['topup', 2000, 'completed', SBP, '24.11.2026 18:40', 'sbp'],
+    ['topup', 1000, 'failed', CARD, '20.11.2026 11:05', 'card'],
+    ['payment', -450, 'completed', 'Продление VPS ams-02 (#25317), 1 мес.', '18.11.2026 09:30', null],
+    ['payment', -900, 'completed', 'Продление VPS fra-01 (#24861), 1 мес.', '05.11.2026 17:04', null],
+    ['topup', 3000, 'completed', SBP, '05.11.2026 17:03', 'sbp'],
+    ['payment', -540, 'completed', 'Продление VPS fra-03 (#25902), 1 мес.', '30.10.2026 12:00', null],
+    ['payment', -450, 'completed', 'Продление VPS ams-02 (#25317), 1 мес.', '18.10.2026 09:30', null],
+    ['payment', -900, 'completed', 'Продление VPS fra-01 (#24861), 1 мес.', '05.10.2026 17:04', null],
+    ['topup', 1500, 'completed', SBP, '05.10.2026 17:03', 'sbp']
+  ];
+  for (const [type, amount, status, description, date, method] of rawTxs) {
+    db.txs.push({ id: db.next.tx++, user_id: 1, server_id: null, type, amount, status, description, method, created_at: toUtc(date) });
+  }
+  return db;
+}
+function loadDb() {
+  let db;
+  try { db = JSON.parse(localStorage.getItem(DB_KEY)); } catch (e) {}
+  if (db) return db;
+  db = seedDb();
+  saveDb(db);
+  return db;
+}
+function saveDb(db) {
+  try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {}
+}
+function currentUser(db) {
+  const m = /^session\.(\d+)\./.exec(localStorage.getItem('token') || '');
+  if (!m) return null;
+  const u = db.users.find(x => x.id === +m[1]);
+  return u && u.is_active !== false ? u : null;
+}
+function requireUser(db) {
+  const u = currentUser(db);
+  if (!u) {
+    localStorage.removeItem('token');
+    if (!/index\.html$/i.test(location.pathname)) location.href = 'index.html#login';
+    throw new Error('Требуется вход');
+  }
+  return u;
+}
+
+const PLANS = [
+  { slug: 'core-1-lite', name: 'Core-1 Lite', price: 450, cpu: 1, ram: 1, disk: 30 },
+  { slug: 'core-1', name: 'Core-1', price: 540, cpu: 1, ram: 2, disk: 30 },
+  { slug: 'core-2', name: 'Core-2', price: 900, cpu: 2, ram: 4, disk: 60 }
+];
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rub = n => (+n).toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + '\u00a0₽';
+const fmtShort = d => new Date(d).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).replace(',', '');
+const planBySlug = slug => PLANS.find(p => p.slug === slug);
+
+(function initTransactions() {
+  const $ = id => document.getElementById(id);
+  const db = loadDb();
+  let user;
+  try { user = requireUser(db); } catch (e) { return; }
+  $('user-email').textContent = user.email;
+
+  const STATUS = { completed: ['on', 'Завершена'], pending: ['wait', 'В обработке'], failed: ['fail', 'Неудачная'] };
+  const sum = list => list.reduce((total, t) => total + Math.abs(t.amount), 0);
+  const monthlyOf = s => {
+    const p = planBySlug(s.plan_slug) || { price: 0 };
+    return p.price * (s.backups ? 1.2 : 1) + 180 * s.extra_ips;
+  };
+  const row = t => `<tr>
+    <td data-label="ID">${t.id}</td>
+    <td data-label="Тип">${t.type === 'topup' ? 'Пополнение' : 'Оплата услуги'}</td>
+    <td data-label="Сумма" class="${t.amount > 0 ? 'plus' : 'minus'}">${t.amount > 0 ? '+' : '−'}${rub(Math.abs(t.amount))}</td>
+    <td data-label="Статус"><span class="badge ${STATUS[t.status][0]}">${STATUS[t.status][1]}</span></td>
+    <td data-label="Описание">${esc(t.description)}</td>
+    <td data-label="Дата">${fmtShort(t.created_at)}</td>
+  </tr>`;
+
+  try {
+    const txs = db.txs.filter(t => t.user_id === user.id)
+      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at) || b.id - a.id);
+    const servers = db.servers.filter(s => s.user_id === user.id).sort((a, b) => a.id - b.id);
+    const done = txs.filter(t => t.status === 'completed');
+    const count = status => txs.filter(t => t.status === status).length;
+    $('t-count').textContent = txs.length;
+    $('t-hint').textContent = `завершено: ${count('completed')}, в обработке: ${count('pending')}, неудачных: ${count('failed')}`;
+    $('t-spend').textContent = rub(servers.reduce((total, s) => total + monthlyOf(s), 0));
+    $('t-names').textContent = servers.map(s => s.name).join(' + ');
+    $('t-in').textContent = rub(sum(done.filter(t => t.amount > 0)));
+    $('t-out').textContent = rub(sum(done.filter(t => t.amount < 0)));
+    $('rows').innerHTML = txs.map(row).join('') || '<tr><td colspan="6">Операций пока нет</td></tr>';
+  } catch (e) {
+    $('rows').innerHTML = `<tr><td colspan="6">Не удалось загрузить данные: ${esc(e.message)}</td></tr>`;
+  }
+})();
+</script>
+</body>
+</html>

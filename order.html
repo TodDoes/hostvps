@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="ru" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Заказ сервера — HostVPS</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+<link href="style.css" rel="stylesheet">
+</head>
+<body>
+
+<div class="container"><header class="d-flex justify-content-center py-3"><ul class="nav nav-pills">
+  <li class="nav-item"><a href="index.html#home" class="nav-link">Главная</a></li>
+  <li class="nav-item"><a href="index.html#pricing" class="nav-link active" aria-current="page">Тарифы</a></li>
+  <li class="nav-item"><a href="index.html#about" class="nav-link">О нас</a></li>
+  <li class="nav-item"><a href="index.html#login" class="nav-link">Войти</a></li>
+</ul></header></div>
+
+<main class="container pb-4" id="page">
+
+  <div class="card mb-3"><div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div>
+      <h1 class="h4 mb-1"><i class="bi bi-hdd-rack me-2"></i>Новый виртуальный сервер</h1>
+      <p class="text-body-secondary mb-0">Настройте и создайте свой VPS за считанные минуты</p>
+    </div>
+    <div class="text-md-end">
+      <div id="plan-line"></div>
+      <a href="index.html#pricing" class="small">Выбрать другой тариф</a>
+    </div>
+  </div></div>
+
+  <form id="order" novalidate>
+  <div class="row g-3">
+
+    <div class="col-lg-8">
+
+      <section class="card mb-3"><div class="card-body">
+        <h2 class="h5 mb-1">Имя сервера</h2>
+        <p class="text-body-secondary">Отображается в списке серверов. Можно оставить сгенерированное.</p>
+        <label for="name" class="form-label small">Имя</label>
+        <div class="input-group">
+          <input id="name" class="form-control form-control-lg" maxlength="50" autocomplete="off">
+          <button type="button" class="btn btn-outline-secondary" id="gen-name"><i class="bi bi-arrow-repeat me-1"></i>Сгенерировать</button>
+        </div>
+        <div class="form-text" id="name-hint">Буквы, цифры, пробелы, дефисы и точки, от 3 до 50 символов. Оставьте пустым, чтобы сгенерировать.</div>
+      </div></section>
+
+      <section class="card mb-3"><div class="card-body">
+        <h2 class="h5 mb-1">Локация</h2>
+        <p class="text-body-secondary">Выберите дата-центр ближе к вашим пользователям.</p>
+        <div class="row g-2" id="locs"></div>
+      </div></section>
+
+      <section class="card mb-3"><div class="card-body">
+        <h2 class="h5 mb-1">Операционная система</h2>
+        <p class="text-body-secondary">Позже можно переустановить другую ОС на странице сервера.</p>
+        <div id="os-list"></div>
+      </div></section>
+
+      <section class="card mb-3"><div class="card-body">
+        <h2 class="h5 mb-1">Доступ</h2>
+        <p class="text-body-secondary">Пароль root, SSH-ключи или и то, и другое.</p>
+        <label for="pw" class="form-label small">Пароль root</label>
+        <div class="input-group">
+          <input id="pw" type="password" class="form-control font-monospace" autocomplete="new-password">
+          <button type="button" class="btn btn-outline-secondary" id="pw-eye" aria-label="Показать пароль"><i class="bi bi-eye"></i></button>
+          <button type="button" class="btn btn-outline-secondary" id="gen-pw"><i class="bi bi-arrow-repeat me-1"></i>Сгенерировать</button>
+        </div>
+        <div class="form-text mb-3" id="pw-hint">Создан автоматически. Он также будет показан в данных сервера после развёртывания.</div>
+        <label for="ssh" class="form-label small">Публичные SSH-ключи <span class="text-body-secondary">(необязательно)</span></label>
+        <textarea id="ssh" rows="3" class="form-control font-monospace small" placeholder="ssh-ed25519 AAAAC3Nza… user@laptop"></textarea>
+        <div class="form-text">По одному ключу в строке.</div>
+      </div></section>
+
+      <section class="card mb-3"><div class="card-body">
+        <h2 class="h5 mb-1">Период оплаты</h2>
+        <p class="text-body-secondary">Дополнительные услуги оплачиваются за тот же период.</p>
+        <div class="row row-cols-2 row-cols-sm-3 row-cols-md-6 g-2" id="periods"></div>
+      </div></section>
+
+      <section class="card mb-3"><div class="card-body">
+        <h2 class="h5 mb-1">Дополнительные услуги <small class="text-body-secondary fw-normal fs-6">необязательно</small></h2>
+        <p class="text-body-secondary">Оплачиваются вместе с сервером. Их можно добавить и позже на странице сервера.</p>
+
+        <div class="d-flex align-items-center gap-3 border rounded-3 p-3 mb-2">
+          <i class="bi bi-clock-history fs-4"></i>
+          <div class="flex-grow-1">
+            <label for="bk" class="fw-bold d-block">Ежедневное резервное копирование</label>
+            <div class="small text-body-secondary">Автоматическая копия раз в сутки, хранятся последние 30. Создавайте копии вручную и восстанавливайте сервер из любой. 20% от стоимости сервера.</div>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <span class="fw-bold text-nowrap" id="bk-price"></span>
+            <div class="form-check form-switch m-0 p-0"><input class="form-check-input m-0" type="checkbox" role="switch" id="bk"></div>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-3 border rounded-3 p-3">
+          <i class="bi bi-globe fs-4"></i>
+          <div class="flex-grow-1">
+            <div class="fw-bold">Дополнительный IPv4</div>
+            <div class="small text-body-secondary">Цена за адрес, выделяются сразу после создания сервера. Адреса вы прописываете в сетевых настройках ОС самостоятельно.</div>
+            <div class="small text-body-secondary">За адрес, до 3 на сервер</div>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <span class="fw-bold text-nowrap">180&nbsp;₽ / мес</span>
+            <div class="input-group" style="width: 9.5rem">
+              <button type="button" class="btn btn-outline-secondary" id="ip-minus" aria-label="Убрать адрес"><i class="bi bi-dash"></i></button>
+              <input id="ips" class="form-control text-center" value="0" readonly aria-label="Количество адресов">
+              <button type="button" class="btn btn-outline-secondary" id="ip-plus" aria-label="Добавить адрес"><i class="bi bi-plus"></i></button>
+            </div>
+          </div>
+        </div>
+      </div></section>
+
+    </div>
+
+    <div class="col-lg-4">
+      <aside class="card sticky-lg-top" style="top: 1rem"><div class="card-body">
+        <h2 class="h5 mb-3">Итоги заказа</h2>
+        <dl class="row small mb-0">
+          <dt class="col-4 fw-normal text-body-secondary">Имя</dt><dd class="col-8 text-end mb-1" id="s-name"></dd>
+          <dt class="col-4 fw-normal text-body-secondary">Локация</dt><dd class="col-8 text-end mb-1" id="s-loc"></dd>
+          <dt class="col-4 fw-normal text-body-secondary">ОС</dt><dd class="col-8 text-end mb-1" id="s-os"></dd>
+          <dt class="col-4 fw-normal text-body-secondary">Период</dt><dd class="col-8 text-end mb-1" id="s-per"></dd>
+        </dl>
+        <hr>
+        <div class="d-flex justify-content-between">
+          <div><div class="fw-bold" id="s-plan"></div><div class="small text-body-secondary" id="s-spec"></div></div>
+          <div class="fw-bold" id="s-base"></div>
+        </div>
+        <div id="s-extras"></div>
+        <hr>
+        <div class="d-flex justify-content-between small"><span class="text-body-secondary">Регулярно</span><strong id="s-regular"></strong></div>
+        <div class="d-flex justify-content-between align-items-baseline mt-3"><span class="fw-bold">К оплате сегодня</span><span class="display-6 fw-bold" id="s-total"></span></div>
+        <div class="small text-body-secondary mt-2" id="s-renew"></div>
+        <div class="form-check my-3"><input class="form-check-input" type="checkbox" id="auto" checked><label class="form-check-label small" for="auto">Продлевать автоматически</label></div>
+        <div class="alert alert-secondary small d-none" id="s-funds" role="alert">
+          Недостаточно средств для этого заказа. Пожалуйста, пополните счёт.
+          <div><button type="button" class="btn btn-sm btn-outline-light mt-2" id="topup">Пополнить баланс</button></div>
+        </div>
+        <div class="alert alert-danger small d-none" id="order-error" role="alert"></div>
+        <button type="submit" class="btn btn-light w-100 py-2" id="create">Создать сервер</button>
+        <div class="small text-body-secondary mt-2">Списывается с вашего баланса: <span id="s-balance"></span>.</div>
+      </div></aside>
+    </div>
+
+  </div>
+  </form>
+</main>
+
+<div class="container"><footer class="d-flex flex-wrap justify-content-between align-items-center py-3 my-4 border-top">
+  <div class="col-md-4 d-flex align-items-center">
+    <a href="index.html#home" class="mb-3 me-2 mb-md-0 text-body-secondary text-decoration-none lh-1" aria-label="HostVPS"><i class="bi bi-cpu fs-3"></i></a>
+    <span class="mb-3 mb-md-0 text-body-secondary">© 2026 HostVPS</span>
+  </div>
+  <ul class="nav col-md-4 justify-content-end list-unstyled d-flex">
+    <li class="ms-3"><a class="text-body-secondary" href="index.html#home" aria-label="Telegram"><i class="bi bi-telegram fs-4"></i></a></li>
+    <li class="ms-3"><a class="text-body-secondary" href="index.html#home" aria-label="Instagram"><i class="bi bi-instagram fs-4"></i></a></li>
+  </ul>
+</footer></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const DB_KEY = 'hostvps_db_v1';
+function seedDb() {
+  const now = Date.now(), H = 36e5, D = 24 * H;
+  const ago = h => new Date(now - h * H).toISOString();
+  const toUtc = s => {
+    const [d, t] = s.split(' '), [dd, mm, yy] = d.split('.'), [hh, mi] = t.split(':');
+    return new Date(Date.UTC(+yy, mm - 1, +dd, +hh, +mi)).toISOString();
+  };
+  const db = {
+    users: [{ id: 1, email: 'name@example.com', password: 'password', full_name: 'Демо-пользователь', role: 'user', balance: 2250, created_at: ago(24 * 70), is_active: true }],
+    servers: [], events: [], backups: [], txs: [],
+    next: { user: 2, server: 1, event: 1, backup: 1, tx: 1 }
+  };
+  const raw = [
+    ['fra-01', 'core-2', 'Germany DC1', 'Ubuntu Server 24.04 LTS', '203.0.113.14', '2001:db8:a1::1/64', 10, 18 * 24 + 19,
+      [['Создан резервный бэкап', 11], ['Сервер перезагружен', 27], ['Оплачен тариф Core-2', 24 * 39]], [[3.1, 11], [3.0, 35]]],
+    ['ams-02', 'core-1-lite', 'Netherlands DC1', 'Debian 12 Bookworm', '203.0.113.52', '2001:db8:b2::1/64', 23, 7 * 24 + 2,
+      [['Создан резервный бэкап', 11], ['Оплачен тариф Core-1 Lite', 24 * 26]], [[1.3, 11]]],
+    ['fra-03', 'core-1', 'Germany DC2', 'Ubuntu Server 22.04 LTS', '198.51.100.7', '2001:db8:c3::1/64', 5, null,
+      [['Сервер выключен', 48], ['Оплачен тариф Core-1', 24 * 45]], [[1.5, 24 * 16]]]
+  ];
+  for (const [name, plan, loc, os, ip4, ip6, days, up, evs, bks] of raw) {
+    const id = db.next.server++;
+    db.servers.push({
+      id, user_id: 1, plan_slug: plan, name, location: loc, os, is_on: up !== null, ip4, ip6,
+      backups: false, extra_ips: 0, extra_ip4: [], ssh_keys: [], period: 'month', auto_renew: true,
+      is_suspended: false, root_password: 'DemoRootPwd1234567890abcd', started_at: up !== null ? ago(up) : null,
+      created_at: ago(24 * 70), updated_at: null, next_payment: new Date(now + days * D).toISOString()
+    });
+    for (const [text, h] of evs) db.events.push({ id: db.next.event++, server_id: id, text, created_at: ago(h) });
+    for (const [gb, h] of bks) db.backups.push({ id: db.next.backup++, server_id: id, size_gb: gb, kind: 'manual', created_at: ago(h) });
+  }
+  const CARD = 'Оплата банковской картой', SBP = 'Оплата через СБП / QR-код';
+  const rawTxs = [
+    ['topup', 500, 'pending', CARD, '25.11.2026 10:12', 'card'],
+    ['topup', 2000, 'completed', SBP, '24.11.2026 18:40', 'sbp'],
+    ['topup', 1000, 'failed', CARD, '20.11.2026 11:05', 'card'],
+    ['payment', -450, 'completed', 'Продление VPS ams-02 (#25317), 1 мес.', '18.11.2026 09:30', null],
+    ['payment', -900, 'completed', 'Продление VPS fra-01 (#24861), 1 мес.', '05.11.2026 17:04', null],
+    ['topup', 3000, 'completed', SBP, '05.11.2026 17:03', 'sbp'],
+    ['payment', -540, 'completed', 'Продление VPS fra-03 (#25902), 1 мес.', '30.10.2026 12:00', null],
+    ['payment', -450, 'completed', 'Продление VPS ams-02 (#25317), 1 мес.', '18.10.2026 09:30', null],
+    ['payment', -900, 'completed', 'Продление VPS fra-01 (#24861), 1 мес.', '05.10.2026 17:04', null],
+    ['topup', 1500, 'completed', SBP, '05.10.2026 17:03', 'sbp']
+  ];
+  for (const [type, amount, status, description, date, method] of rawTxs) {
+    db.txs.push({ id: db.next.tx++, user_id: 1, server_id: null, type, amount, status, description, method, created_at: toUtc(date) });
+  }
+  return db;
+}
+function loadDb() {
+  let db;
+  try { db = JSON.parse(localStorage.getItem(DB_KEY)); } catch (e) {}
+  if (db) return db;
+  db = seedDb();
+  saveDb(db);
+  return db;
+}
+function saveDb(db) {
+  try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {}
+}
+function currentUser(db) {
+  const m = /^session\.(\d+)\./.exec(localStorage.getItem('token') || '');
+  if (!m) return null;
+  const u = db.users.find(x => x.id === +m[1]);
+  return u && u.is_active !== false ? u : null;
+}
+function requireUser(db) {
+  const u = currentUser(db);
+  if (!u) {
+    localStorage.removeItem('token');
+    if (!/index\.html$/i.test(location.pathname)) location.href = 'index.html#login';
+    throw new Error('Требуется вход');
+  }
+  return u;
+}
+
+const PLANS = [
+  { slug: 'core-1-lite', name: 'Core-1 Lite', price: 450, cpu: 1, ram: 1, disk: 30 },
+  { slug: 'core-1', name: 'Core-1', price: 540, cpu: 1, ram: 2, disk: 30 },
+  { slug: 'core-2', name: 'Core-2', price: 900, cpu: 2, ram: 4, disk: 60 }
+];
+const LOCATIONS = {
+  DE: { code: 'DE', name: 'Germany DC1', country: 'Германия', city: 'Франкфурт', datacenter: 'FRA-DC1' },
+  NL: { code: 'NL', name: 'Netherlands DC1', country: 'Нидерланды', city: 'Амстердам', datacenter: 'AMS-DC1' }
+};
+const PERIODS = {
+  hour: { code: 'hour', label: 'Час', factor: 1 / 360, hours: 1, short: 'ч', renewal: 'ежечасно' },
+  day: { code: 'day', label: 'День', factor: 1 / 20, hours: 24, short: 'день', renewal: 'ежедневно' },
+  month: { code: 'month', label: 'Месяц', factor: 1, hours: 24 * 30, short: 'мес', renewal: 'ежемесячно' },
+  quarter: { code: 'quarter', label: 'Квартал', factor: 3, hours: 24 * 90, short: 'квартал', renewal: 'ежеквартально' },
+  half: { code: 'half', label: 'Полгода', factor: 6, hours: 24 * 180, short: 'полгода', renewal: 'раз в полгода' },
+  year: { code: 'year', label: 'Год', factor: 12, hours: 24 * 365, short: 'год', renewal: 'ежегодно' }
+};
+const OS_IMAGES = [
+  { name: 'Ubuntu Server 26.04 LTS', family: 'Linux', description: 'Resolute Raccoon stable release' },
+  { name: 'Ubuntu Server 24.04 LTS', family: 'Linux', description: 'Noble Numbat stable release' },
+  { name: 'Ubuntu Server 22.04 LTS', family: 'Linux', description: 'Jammy Jellyfish stable release' },
+  { name: 'Debian 13 Trixie', family: 'Linux', description: 'Trixie stable release' },
+  { name: 'Debian 12 Bookworm', family: 'Linux', description: 'Bookworm stable release' },
+  { name: 'CentOS Stream 10', family: 'Linux', description: 'RHEL-based rolling platform' },
+  { name: 'AlmaLinux 10', family: 'Linux', description: 'RHEL-based platform' },
+  { name: 'Rocky Linux 10', family: 'Linux', description: 'Enterprise-grade RHEL-based' },
+  { name: 'Fedora Server 45', family: 'Linux', description: 'Latest release, RHEL upstream' },
+  { name: 'Windows Server 2025', family: 'Windows', description: 'Standard Edition Evaluation' },
+  { name: 'Windows Server 2022', family: 'Windows', description: 'Standard Edition Evaluation' },
+  { name: 'Windows Server 2019', family: 'Windows', description: 'Standard Edition Evaluation' }
+];
+const OS_NAMES = new Set(OS_IMAGES.map(o => o.name));
+const TOPUP_LABELS = {
+  card: 'Оплата банковской картой',
+  sbp: 'Оплата через СБП / QR-код',
+  crypto: 'Оплата криптовалютой'
+};
+const BACKUP_RATE = 0.2, EXTRA_IP_PRICE = 180, MAX_EXTRA_IPS = 3;
+const IPV4_POOLS = ['203.0.113.', '198.51.100.', '192.0.2.'];
+const NAME_ADJECTIVES = ['silent', 'quick', 'amber', 'north', 'steady', 'bright', 'lunar', 'wild'];
+const NAME_NOUNS = ['monolith', 'quake', 'harbor', 'falcon', 'ember', 'delta', 'orbit', 'cedar'];
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const planBySlug = slug => PLANS.find(p => p.slug === slug);
+const roundMoney = v => Math.round((v + Number.EPSILON) * 100) / 100;
+const iso = ms => new Date(ms).toISOString();
+const fail = msg => { throw new Error(msg); };
+
+function genPassword() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+    const nums = crypto.getRandomValues(new Uint32Array(24));
+    return Array.from(nums, n => chars[n % chars.length]).join('');
+  }
+  return Array.from({ length: 24 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+}
+
+function allocateAddresses(db, extraCount) {
+  const used4 = new Set(), used6 = new Set();
+  for (const s of db.servers) {
+    used4.add(s.ip4);
+    (s.extra_ip4 || []).forEach(ip => used4.add(ip));
+    used6.add(s.ip6);
+  }
+  const addresses = [];
+  for (const prefix of IPV4_POOLS) {
+    for (let host = 1; host <= 254 && addresses.length < extraCount + 1; host++) {
+      const candidate = prefix + host;
+      if (!used4.has(candidate)) {
+        used4.add(candidate);
+        addresses.push(candidate);
+      }
+    }
+    if (addresses.length === extraCount + 1) break;
+  }
+  if (addresses.length < extraCount + 1) fail('В демо-пуле закончились свободные IPv4-адреса');
+  let ip6 = '';
+  for (let i = 0; i < 1000; i++) {
+    const hex = () => (Math.floor(Math.random() * 0xFFFF) + 1).toString(16);
+    const candidate = `2001:db8:${hex()}:${hex()}::1/64`;
+    if (!used6.has(candidate)) { ip6 = candidate; break; }
+  }
+  return [addresses[0], addresses.slice(1), ip6];
+}
+
+function nameTaken(db, userId, name, excludeId) {
+  return db.servers.some(s => s.user_id === userId && s.name === name && s.id !== excludeId);
+}
+function resolveServerName(db, userId, desired) {
+  if (desired) {
+    if (nameTaken(db, userId, desired)) fail('Сервер с таким именем уже есть');
+    return desired;
+  }
+  for (let i = 0; i < 50; i++) {
+    const candidate = `${NAME_ADJECTIVES[Math.floor(Math.random() * NAME_ADJECTIVES.length)]}-${NAME_NOUNS[Math.floor(Math.random() * NAME_NOUNS.length)]}`;
+    if (!nameTaken(db, userId, candidate)) return candidate;
+  }
+  fail('Не удалось подобрать свободное имя сервера, укажите имя вручную');
+}
+
+function createServer(body) {
+  const db = loadDb();
+  const user = requireUser(db);
+  const plan = planBySlug(body.plan);
+  if (!plan) fail('Такого тарифа нет');
+  const periodCode = body.period || 'month';
+  const period = PERIODS[periodCode];
+  if (!period) fail('Проверьте введённые данные');
+  const backups = !!body.backups;
+  const extraIps = Number(body.extra_ips || 0);
+  if (!Number.isInteger(extraIps) || extraIps < 0 || extraIps > MAX_EXTRA_IPS) fail('Проверьте введённые данные');
+  const location = LOCATIONS[body.location || 'DE'];
+  if (!location) fail('Проверьте введённые данные');
+  const os = String(body.os || '').trim();
+  if (!OS_NAMES.has(os)) fail('Неподдерживаемая операционная система');
+
+  let desiredName = body.name == null ? null : String(body.name).trim();
+  if (desiredName === '') desiredName = null;
+  if (desiredName && !/^[\p{L}\p{N} .-]{3,50}$/u.test(desiredName)) fail('Проверьте введённые данные');
+
+  const sshKeys = (Array.isArray(body.ssh_keys) ? body.ssh_keys : []).map(k => String(k).trim()).filter(Boolean);
+  if (sshKeys.length > 10) fail('Слишком много SSH-ключей');
+
+  let rootPassword = body.root_password;
+  if (rootPassword != null) {
+    rootPassword = String(rootPassword);
+    if (rootPassword.length < 8 || rootPassword.length > 72) fail('Проверьте введённые данные');
+  } else {
+    rootPassword = genPassword();
+  }
+
+  const monthlyPrice = roundMoney(plan.price + (backups ? plan.price * BACKUP_RATE : 0) + EXTRA_IP_PRICE * extraIps);
+  const total = roundMoney(monthlyPrice * period.factor);
+  if (user.balance < total) fail(`Недостаточно средств: нужно ${total} ₽, на балансе ${user.balance} ₽`);
+
+  const name = resolveServerName(db, user.id, desiredName);
+  const [ip4, extraIp4, ip6] = allocateAddresses(db, extraIps);
+  const now = Date.now();
+  const id = db.next.server++;
+  const server = {
+    id, user_id: user.id, plan_slug: plan.slug, name, location: location.name, os,
+    is_on: true, ip4, ip6, backups, extra_ips: extraIps, extra_ip4: extraIp4, ssh_keys: sshKeys,
+    period: periodCode, auto_renew: body.auto_renew !== false, is_suspended: false,
+    root_password: rootPassword, started_at: iso(now), created_at: iso(now), updated_at: null,
+    next_payment: iso(now + period.hours * 36e5)
+  };
+  user.balance = roundMoney(user.balance - total);
+  db.servers.push(server);
+  db.events.push({ id: db.next.event++, server_id: id, text: 'Сервер создан и запущен', created_at: iso(now) });
+  db.txs.push({
+    id: db.next.tx++, user_id: user.id, server_id: id, type: 'payment', amount: -total,
+    status: 'completed', description: `Заказ VPS ${name}, тариф ${plan.name}`, method: null, created_at: iso(now)
+  });
+  saveDb(db);
+  return server;
+}
+
+function topup(amount, methodCode) {
+  const db = loadDb();
+  const user = requireUser(db);
+  amount = Number(amount);
+  if (!Number.isFinite(amount) || amount < 100 || amount > 100000) fail('Проверьте введённые данные');
+  if (!TOPUP_LABELS[methodCode]) fail('Проверьте введённые данные');
+  const saved = roundMoney(amount);
+  user.balance = roundMoney(user.balance + saved);
+  db.txs.push({
+    id: db.next.tx++, user_id: user.id, server_id: null, type: 'topup', amount: saved,
+    status: 'completed', description: TOPUP_LABELS[methodCode], method: methodCode, created_at: iso(Date.now())
+  });
+  saveDb(db);
+}
+
+(function initOrder() {
+  let locs = [], osGroups = {}, periods = [];
+  let plan;
+  let balance = 0;
+  const $ = id => document.getElementById(id);
+  const moneyFmt = v => (+v.toFixed(2)).toLocaleString('ru-RU') + '\u00a0₽';
+  const sel = name => document.querySelector(`input[name="${name}"]:checked`).value;
+  const rnd = list => list[Math.floor(Math.random() * list.length)];
+  const genName = () => rnd(NAME_ADJECTIVES) + '-' + rnd(NAME_NOUNS);
+
+  function getOrder() {
+    const per = periods.find(p => p.k === sel('per'));
+    const bk = $('bk').checked, ips = +$('ips').value;
+    const month = plan.price + (bk ? plan.price * BACKUP_RATE : 0) + ips * EXTRA_IP_PRICE;
+    return { per, loc: locs[+sel('loc')], bk, ips, total: +(month * per.f).toFixed(5) };
+  }
+
+  function init() {
+    const spec = `${plan.cpu} vCPU, ${plan.ram} GB RAM, ${plan.disk} GB NVMe`;
+    $('plan-line').innerHTML = `Тариф <strong>${plan.name}</strong>: ${spec}`;
+    $('s-plan').textContent = plan.name;
+    $('s-spec').textContent = spec;
+    $('bk-price').textContent = `+${moneyFmt(plan.price * BACKUP_RATE)} / мес`;
+
+    $('locs').innerHTML = locs.map((l, i) => `<div class="col-sm-6">
+      <input type="radio" class="btn-check" name="loc" id="loc-${i}" value="${i}"${i === 0 ? ' checked' : ''}>
+      <label class="opt d-flex align-items-center gap-3" for="loc-${i}"><span class="badge text-bg-secondary">${l.cc}</span>
+        <span><span class="d-block fw-bold">${l.ru}</span><span class="d-block small text-body-secondary">${l.en}</span></span>
+        <span class="ms-auto small text-success">Все тарифы в наличии</span></label></div>`).join('');
+
+    let n = 0;
+    $('os-list').innerHTML = Object.entries(osGroups).map(([group, list]) => `<div class="small text-body-secondary mb-2 mt-3">${group}</div><div class="row g-2">${list.map(([t, sub]) => {
+      const id = 'os-' + n++;
+      return `<div class="col-md-6 col-xl-4"><input type="radio" class="btn-check" name="os" id="${id}" value="${t}"${id === 'os-0' ? ' checked' : ''}>
+        <label class="opt d-flex align-items-center gap-3" for="${id}"><i class="bi bi-${group === 'Windows' ? 'windows' : 'terminal'} fs-4"></i>
+        <span><span class="d-block fw-bold">${t}</span><span class="d-block small text-body-secondary">${sub}</span></span></label></div>`;
+    }).join('')}</div>`).join('');
+
+    $('periods').innerHTML = periods.map(p => `<div class="col"><input type="radio" class="btn-check" name="per" id="per-${p.k}" value="${p.k}"${p.k === 'month' ? ' checked' : ''}>
+      <label class="opt text-center" for="per-${p.k}"><span class="d-block fw-bold">${p.n}</span><span class="d-block small text-body-secondary">${moneyFmt(plan.price * p.f)}</span></label></div>`).join('');
+
+    $('name').value = genName();
+    $('pw').value = genPassword();
+    $('gen-name').onclick = () => { $('name').value = genName(); update(); };
+    $('gen-pw').onclick = () => { $('pw').value = genPassword(); update(); };
+    $('pw-eye').onclick = () => { $('pw').type = $('pw').type === 'password' ? 'text' : 'password'; };
+    $('ip-minus').onclick = () => { $('ips').value = Math.max(0, +$('ips').value - 1); update(); };
+    $('ip-plus').onclick = () => { $('ips').value = Math.min(MAX_EXTRA_IPS, +$('ips').value + 1); update(); };
+    $('topup').onclick = () => {
+      const v = parseFloat(prompt('Сумма пополнения, ₽', '500'));
+      if (!(v > 0)) return;
+      try {
+        topup(v, 'card');
+        balance = requireUser(loadDb()).balance;
+        update();
+      } catch (e) { alert(e.message); }
+    };
+    $('order').addEventListener('input', update);
+    $('order').addEventListener('change', update);
+    $('order').addEventListener('submit', e => { e.preventDefault(); if (!$('create').disabled) create(); });
+    update();
+  }
+
+  function update() {
+    const o = getOrder(), name = $('name').value.trim(), pw = $('pw').value, auto = $('auto').checked;
+    const nameOk = name === '' || /^[\p{L}\p{N} .-]{3,50}$/u.test(name);
+    const accessOk = pw.length >= 8 || $('ssh').value.trim() !== '';
+    const fundsOk = o.total <= balance + 1e-9;
+
+    $('name').classList.toggle('is-invalid', !nameOk);
+    $('name-hint').classList.toggle('text-danger', !nameOk);
+    $('pw').classList.toggle('is-invalid', !accessOk);
+    $('pw-hint').classList.toggle('text-danger', !accessOk);
+    $('pw-hint').textContent = accessOk
+      ? 'Создан автоматически. Он также будет показан в данных сервера после развёртывания.'
+      : 'Введите пароль не короче 8 символов или добавьте SSH-ключ.';
+
+    const extras = [];
+    if (o.bk) extras.push(['Резервное копирование', plan.price * BACKUP_RATE * o.per.f]);
+    if (o.ips) extras.push([`Доп. IPv4 × ${o.ips}`, o.ips * EXTRA_IP_PRICE * o.per.f]);
+
+    $('s-name').textContent = name || 'будет сгенерировано';
+    $('s-loc').textContent = `${o.loc.ru}, ${o.loc.en}`;
+    $('s-os').textContent = sel('os');
+    $('s-per').textContent = o.per.n;
+    $('s-base').textContent = moneyFmt(plan.price * o.per.f);
+    $('s-extras').innerHTML = extras.map(([t, v]) =>
+      `<div class="d-flex justify-content-between small mt-2"><span>${t}</span><span>+${moneyFmt(v)}</span></div>`).join('');
+    $('s-regular').textContent = auto ? `${moneyFmt(o.total)} / ${o.per.s}` : 'Разовый платёж';
+    $('s-total').textContent = moneyFmt(o.total);
+    $('s-renew').textContent = auto ? `Продление ${o.per.r} за ${moneyFmt(o.total)}.` : 'Автопродление выключено.';
+    $('s-funds').classList.toggle('d-none', fundsOk);
+    $('s-balance').textContent = moneyFmt(balance);
+    $('create').disabled = !(nameOk && accessOk && fundsOk);
+  }
+
+  async function create() {
+    const o = getOrder(), name = $('name').value.trim();
+    $('create').disabled = true;
+    $('order-error').classList.add('d-none');
+    try {
+      const password = $('pw').value;
+      const server = createServer({
+        plan: location.hash.slice(1), name: name || null, location: o.loc.cc, os: sel('os'),
+        period: o.per.k, backups: o.bk, extra_ips: o.ips, auto_renew: $('auto').checked,
+        root_password: password.length >= 8 ? password : null,
+        ssh_keys: $('ssh').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean)
+      });
+      balance = requireUser(loadDb()).balance;
+      finish(server, o);
+    } catch (e) {
+      $('order-error').textContent = e.message;
+      $('order-error').classList.remove('d-none');
+      update();
+    }
+  }
+
+  function finish(server, o) {
+    const row = (k, v) => `<dt class="col-5 fw-normal text-body-secondary">${k}</dt><dd class="col-7">${v}</dd>`;
+    $('page').innerHTML = `<div class="card"><div class="card-body text-center py-5">
+      <i class="bi bi-check-circle display-4"></i>
+      <h1 class="h3 mt-3">Сервер ${esc(server.name)} создаётся</h1>
+      <p class="text-body-secondary">Обычно это занимает около минуты. Пароль root уже доступен в данных сервера.</p>
+      <dl class="row text-start mx-auto my-4" style="max-width: 420px">
+        ${row('Тариф', esc(plan.name))}${row('Локация', o.loc.ru)}${row('ОС', esc(server.os))}${row('Оплачено', moneyFmt(o.total))}${row('Остаток на балансе', moneyFmt(balance))}
+      </dl>
+      <a href="server.html#${server.id}" class="btn btn-light me-2">Открыть сервер</a>
+      <a href="cabinet.html" class="btn btn-outline-light me-2">Перейти в кабинет</a>
+      <a href="index.html#pricing" class="btn btn-outline-light">Заказать ещё</a>
+    </div></div>`;
+    window.scrollTo(0, 0);
+  }
+
+  try {
+    plan = PLANS.find(p => p.slug === location.hash.slice(1));
+    if (!plan) { location.replace('index.html#pricing'); return; }
+    balance = requireUser(loadDb()).balance;
+    locs = Object.entries(LOCATIONS).map(([cc, l]) => ({ cc, ru: l.country, en: `${l.name} · ${l.datacenter}` }));
+    osGroups = {};
+    for (const o of OS_IMAGES) (osGroups[o.family] ||= []).push([o.name, o.description]);
+    periods = Object.values(PERIODS).map(p => ({ k: p.code, n: p.label, f: p.factor, s: p.short, r: p.renewal }));
+  } catch (e) { return; }
+  init();
+})();
+</script>
+</body>
+</html>

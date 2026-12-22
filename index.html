@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="ru" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HostVPS — VPS-хостинг</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+<link href="style.css" rel="stylesheet">
+</head>
+<body>
+
+<div class="container"><header class="d-flex justify-content-center py-3"><ul class="nav nav-pills">
+  <li class="nav-item"><a href="#home" class="nav-link" data-r="home">Главная</a></li>
+  <li class="nav-item"><a href="#pricing" class="nav-link" data-r="pricing">Тарифы</a></li>
+  <li class="nav-item"><a href="#about" class="nav-link" data-r="about">О нас</a></li>
+  <li class="nav-item"><a href="#login" class="nav-link" data-r="login">Войти</a></li>
+</ul></header></div>
+
+<main>
+
+<div class="view" data-view="home">
+
+  <section class="bg-black text-white text-center py-5">
+    <div class="container py-5"><div class="row justify-content-center"><div class="col-lg-8">
+      <i class="bi bi-cpu display-3"></i>
+      <h1 class="display-5 fw-bold mt-3">Виртуальные серверы, которые запускаются за минуту</h1>
+      <p class="lead fw-light">NVMe-диски, безлимитный трафик и канал до 10 Gbps. Платите помесячно или почасово, следите за нагрузкой в панели.</p>
+      <a href="#pricing" class="btn btn-light btn-lg fw-bold">Выбрать тариф</a>
+    </div></div></div>
+  </section>
+
+  <div class="container py-3" id="pricing">
+    <div class="p-3 pb-md-4 mx-auto text-center">
+      <h2 class="display-5 fw-normal">Тарифы</h2>
+      <p class="lead text-body-secondary">Оплата помесячно или почасово.</p>
+    </div>
+    <div class="row row-cols-1 row-cols-md-3 mb-3 text-center" id="pricing-cards"></div>
+  </div>
+
+  <div class="container py-5" id="about">
+    <div class="row justify-content-center"><div class="col-lg-8 text-center">
+      <h2 class="display-6 fw-light mb-3">О нас</h2>
+      <p class="lead text-body-secondary">HostVPS сдаёт в аренду виртуальные серверы на NVMe-дисках. Вы выбираете тариф, сервер запускается за минуту, а платить можно помесячно или почасово.</p>
+    </div></div>
+    <div class="row row-cols-1 row-cols-md-3 text-center g-4 mt-2">
+      <div class="col"><i class="bi bi-device-ssd fs-2"></i><h5 class="mt-2">NVMe-диски</h5><p class="text-body-secondary">Быстрые диски на всех тарифах.</p></div>
+      <div class="col"><i class="bi bi-download fs-2"></i><h5 class="mt-2">Безлимитный трафик</h5><p class="text-body-secondary">Без ограничений по объёму трафика.</p></div>
+      <div class="col"><i class="bi bi-clock fs-2"></i><h5 class="mt-2">Почасовая оплата</h5><p class="text-body-secondary">Цена за час указана в каждом тарифе.</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="view" data-view="login" hidden>
+  <div class="container py-5"><div class="row justify-content-center"><div class="col-11 col-sm-8 col-md-6 col-lg-4">
+    <form id="f">
+      <h1 class="h3 mb-3 fw-normal" id="form-title">Вход в панель</h1>
+      <div class="form-floating mb-2"><input type="email" class="form-control" id="floatingInput" placeholder="name@example.com" required><label for="floatingInput">Email</label></div>
+      <div class="form-floating"><input type="password" class="form-control" id="floatingPassword" placeholder="Пароль" minlength="6" required><label for="floatingPassword">Пароль</label></div>
+      <div class="alert alert-danger py-2 small mt-3 mb-0" id="login-error" role="alert" hidden></div>
+      <button class="btn btn-light w-100 py-2 mt-4" type="submit" id="submit-btn">Войти</button>
+      <p class="mt-4 mb-1 text-body-secondary"><span id="switch-text">Нет аккаунта?</span> <a href="#login" id="switch">Зарегистрироваться</a></p>
+      <p class="small text-body-secondary">Демо-доступ: name@example.com / password</p>
+    </form>
+  </div></div></div>
+</div>
+
+</main>
+
+<div class="container"><footer class="d-flex flex-wrap justify-content-between align-items-center py-3 my-4 border-top">
+  <div class="col-md-4 d-flex align-items-center">
+    <a href="#home" class="mb-3 me-2 mb-md-0 text-body-secondary text-decoration-none lh-1" aria-label="HostVPS"><i class="bi bi-cpu fs-3"></i></a>
+    <span class="mb-3 mb-md-0 text-body-secondary">© 2026 HostVPS</span>
+  </div>
+  <ul class="nav col-md-4 justify-content-end list-unstyled d-flex">
+    <li class="ms-3"><a class="text-body-secondary" href="#home" aria-label="Telegram"><i class="bi bi-telegram fs-4"></i></a></li>
+    <li class="ms-3"><a class="text-body-secondary" href="#home" aria-label="Instagram"><i class="bi bi-instagram fs-4"></i></a></li>
+  </ul>
+</footer></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const DB_KEY = 'hostvps_db_v1';
+function seedDb() {
+  const now = Date.now(), H = 36e5, D = 24 * H;
+  const ago = h => new Date(now - h * H).toISOString();
+  const toUtc = s => {
+    const [d, t] = s.split(' '), [dd, mm, yy] = d.split('.'), [hh, mi] = t.split(':');
+    return new Date(Date.UTC(+yy, mm - 1, +dd, +hh, +mi)).toISOString();
+  };
+  const db = {
+    users: [{ id: 1, email: 'name@example.com', password: 'password', full_name: 'Демо-пользователь', role: 'user', balance: 2250, created_at: ago(24 * 70), is_active: true }],
+    servers: [], events: [], backups: [], txs: [],
+    next: { user: 2, server: 1, event: 1, backup: 1, tx: 1 }
+  };
+  const raw = [
+    ['fra-01', 'core-2', 'Germany DC1', 'Ubuntu Server 24.04 LTS', '203.0.113.14', '2001:db8:a1::1/64', 10, 18 * 24 + 19,
+      [['Создан резервный бэкап', 11], ['Сервер перезагружен', 27], ['Оплачен тариф Core-2', 24 * 39]], [[3.1, 11], [3.0, 35]]],
+    ['ams-02', 'core-1-lite', 'Netherlands DC1', 'Debian 12 Bookworm', '203.0.113.52', '2001:db8:b2::1/64', 23, 7 * 24 + 2,
+      [['Создан резервный бэкап', 11], ['Оплачен тариф Core-1 Lite', 24 * 26]], [[1.3, 11]]],
+    ['fra-03', 'core-1', 'Germany DC2', 'Ubuntu Server 22.04 LTS', '198.51.100.7', '2001:db8:c3::1/64', 5, null,
+      [['Сервер выключен', 48], ['Оплачен тариф Core-1', 24 * 45]], [[1.5, 24 * 16]]]
+  ];
+  for (const [name, plan, loc, os, ip4, ip6, days, up, evs, bks] of raw) {
+    const id = db.next.server++;
+    db.servers.push({
+      id, user_id: 1, plan_slug: plan, name, location: loc, os, is_on: up !== null, ip4, ip6,
+      backups: false, extra_ips: 0, extra_ip4: [], ssh_keys: [], period: 'month', auto_renew: true,
+      is_suspended: false, root_password: 'DemoRootPwd1234567890abcd', started_at: up !== null ? ago(up) : null,
+      created_at: ago(24 * 70), updated_at: null, next_payment: new Date(now + days * D).toISOString()
+    });
+    for (const [text, h] of evs) db.events.push({ id: db.next.event++, server_id: id, text, created_at: ago(h) });
+    for (const [gb, h] of bks) db.backups.push({ id: db.next.backup++, server_id: id, size_gb: gb, kind: 'manual', created_at: ago(h) });
+  }
+  const CARD = 'Оплата банковской картой', SBP = 'Оплата через СБП / QR-код';
+  const rawTxs = [
+    ['topup', 500, 'pending', CARD, '25.11.2026 10:12', 'card'],
+    ['topup', 2000, 'completed', SBP, '24.11.2026 18:40', 'sbp'],
+    ['topup', 1000, 'failed', CARD, '20.11.2026 11:05', 'card'],
+    ['payment', -450, 'completed', 'Продление VPS ams-02 (#25317), 1 мес.', '18.11.2026 09:30', null],
+    ['payment', -900, 'completed', 'Продление VPS fra-01 (#24861), 1 мес.', '05.11.2026 17:04', null],
+    ['topup', 3000, 'completed', SBP, '05.11.2026 17:03', 'sbp'],
+    ['payment', -540, 'completed', 'Продление VPS fra-03 (#25902), 1 мес.', '30.10.2026 12:00', null],
+    ['payment', -450, 'completed', 'Продление VPS ams-02 (#25317), 1 мес.', '18.10.2026 09:30', null],
+    ['payment', -900, 'completed', 'Продление VPS fra-01 (#24861), 1 мес.', '05.10.2026 17:04', null],
+    ['topup', 1500, 'completed', SBP, '05.10.2026 17:03', 'sbp']
+  ];
+  for (const [type, amount, status, description, date, method] of rawTxs) {
+    db.txs.push({ id: db.next.tx++, user_id: 1, server_id: null, type, amount, status, description, method, created_at: toUtc(date) });
+  }
+  return db;
+}
+function loadDb() {
+  let db;
+  try { db = JSON.parse(localStorage.getItem(DB_KEY)); } catch (e) {}
+  if (db) return db;
+  db = seedDb();
+  saveDb(db);
+  return db;
+}
+function saveDb(db) {
+  try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {}
+}
+function currentUser(db) {
+  const m = /^session\.(\d+)\./.exec(localStorage.getItem('token') || '');
+  if (!m) return null;
+  const u = db.users.find(x => x.id === +m[1]);
+  return u && u.is_active !== false ? u : null;
+}
+function requireUser(db) {
+  const u = currentUser(db);
+  if (!u) {
+    localStorage.removeItem('token');
+    if (!/index\.html$/i.test(location.pathname)) location.href = 'index.html#login';
+    throw new Error('Требуется вход');
+  }
+  return u;
+}
+
+const PLANS = [
+  { slug: 'core-1-lite', name: 'Core-1 Lite', price: 450, cpu: 1, ram: 1, disk: 30 },
+  { slug: 'core-1', name: 'Core-1', price: 540, cpu: 1, ram: 2, disk: 30 },
+  { slug: 'core-2', name: 'Core-2', price: 900, cpu: 2, ram: 4, disk: 60 }
+];
+
+function registerAccount(email, password) {
+  const db = loadDb();
+  email = String(email || '').trim().toLowerCase();
+  password = String(password || '');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Проверьте введённые данные');
+  if (password.length < 6 || password.length > 128) throw new Error('Пароль должен быть от 6 до 128 символов');
+  if (db.users.some(u => u.email === email)) throw new Error('Пользователь с таким email уже есть');
+  db.users.push({
+    id: db.next.user++, email, password, full_name: null, role: 'user',
+    balance: 0, created_at: new Date().toISOString(), is_active: true
+  });
+  saveDb(db);
+}
+
+function signIn(email, password) {
+  const db = loadDb();
+  email = String(email || '').trim().toLowerCase();
+  const user = db.users.find(u => u.email === email && u.password === String(password || ''));
+  if (!user) throw new Error('Неверный email или пароль');
+  if (user.is_active === false) throw new Error('Аккаунт заблокирован администратором');
+  localStorage.setItem('token', 'session.' + user.id + '.' + Math.random().toString(36).slice(2) + Date.now().toString(36));
+}
+
+(function initHome() {
+  let registering = false;
+  const err = document.getElementById('login-error');
+  const cards = document.getElementById('pricing-cards');
+  if (cards) {
+    cards.innerHTML = PLANS.map((p, i) => {
+      const featured = i === 1;
+      const hour = (p.price / 360).toLocaleString('ru-RU', { maximumFractionDigits: 2 });
+      return `<div class="col">
+        <div class="card mb-4 rounded-3 shadow-sm${featured ? ' border-light' : ''}">
+          <div class="card-header py-3${featured ? ' text-bg-light border-light' : ''}"><h4 class="my-0 fw-normal"><i class="bi bi-cpu me-2"></i>${p.name}</h4></div>
+          <div class="card-body">
+            <h1 class="card-title display-6">${p.price.toLocaleString('ru-RU')}&nbsp;₽<small class="fs-6 text-body-secondary fw-light">/мес</small></h1>
+            <p class="text-body-secondary mb-0">${hour}&nbsp;₽/час</p>
+            <ul class="list-unstyled mt-3 mb-4">
+              <li><i class="bi bi-cpu me-2"></i>${p.cpu} vCPU</li>
+              <li><i class="bi bi-memory me-2"></i>${p.ram} GB RAM</li>
+              <li><i class="bi bi-device-ssd me-2"></i>${p.disk} GB NVMe</li>
+              <li><i class="bi bi-speedometer2 me-2"></i>До 10 Gbps</li>
+              <li><i class="bi bi-download me-2"></i>Безлимитный трафик</li>
+            </ul>
+            <a href="order.html#${p.slug}" class="btn btn-lg w-100 ${featured ? 'btn-light' : 'btn-outline-light'}">Заказать</a>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function route() {
+    const h = location.hash.slice(1) || 'home';
+    const view = h === 'login' ? 'login' : 'home';
+    if (view === 'login') localStorage.removeItem('token');
+    document.querySelectorAll('.view').forEach(e => e.hidden = e.dataset.view !== view);
+    document.querySelectorAll('.nav-link[data-r]').forEach(a => a.classList.toggle('active', a.dataset.r === h));
+    const target = view === 'home' && h !== 'home' ? document.getElementById(h) : null;
+    if (target) target.scrollIntoView(); else window.scrollTo(0, 0);
+  }
+
+  document.getElementById('switch').onclick = e => {
+    e.preventDefault();
+    registering = !registering;
+    document.getElementById('form-title').textContent = registering ? 'Регистрация' : 'Вход в панель';
+    document.getElementById('submit-btn').textContent = registering ? 'Зарегистрироваться' : 'Войти';
+    document.getElementById('switch-text').textContent = registering ? 'Уже есть аккаунт?' : 'Нет аккаунта?';
+    e.target.textContent = registering ? 'Войти' : 'Зарегистрироваться';
+    err.hidden = true;
+  };
+
+  document.getElementById('f').addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = document.getElementById('floatingInput').value.trim();
+    const password = document.getElementById('floatingPassword').value;
+    try {
+      if (registering) registerAccount(email, password);
+      signIn(email, password);
+      location.href = 'cabinet.html';
+    } catch (ex) {
+      err.textContent = ex.message;
+      err.hidden = false;
+    }
+  });
+
+  addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body>
+</html>

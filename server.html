@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="ru" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Управление сервером — HostVPS</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+<link href="style.css" rel="stylesheet">
+</head>
+<body>
+
+<div class="container"><header class="d-flex justify-content-center py-3"><ul class="nav nav-pills">
+  <li class="nav-item"><a href="index.html#home" class="nav-link">Главная</a></li>
+  <li class="nav-item"><a href="index.html#pricing" class="nav-link">Тарифы</a></li>
+  <li class="nav-item"><a href="index.html#about" class="nav-link">О нас</a></li>
+  <li class="nav-item"><a href="cabinet.html" class="nav-link">Кабинет</a></li>
+</ul></header></div>
+
+<main>
+<div class="container-fluid"><div class="row">
+  <nav class="col-md-3 col-lg-2 border-end bg-black py-3" aria-label="Меню сервера">
+    <a href="cabinet.html" class="nav-link d-flex align-items-center gap-2 px-3 mb-2 text-body-secondary"><i class="bi bi-arrow-left"></i>Все серверы</a>
+    <h5 class="px-3 mb-3" data-f="id"></h5>
+    <ul class="nav flex-column" id="srv-nav">
+      <li class="nav-item"><a href="#" data-tab="overview" class="nav-link d-flex align-items-center gap-2"><i class="bi bi-house-fill"></i>Обзор</a></li>
+      <li class="nav-item"><a href="#" data-tab="network" class="nav-link d-flex align-items-center gap-2"><i class="bi bi-hdd-network"></i>Сеть</a></li>
+      <li class="nav-item"><a href="#" data-tab="console" class="nav-link d-flex align-items-center gap-2"><i class="bi bi-terminal"></i>Консоль</a></li>
+      <li class="nav-item"><a href="#" data-tab="backups" class="nav-link d-flex align-items-center gap-2"><i class="bi bi-cloud-arrow-up"></i>Бэкапы</a></li>
+      <li class="nav-item"><a href="#" data-tab="activity" class="nav-link d-flex align-items-center gap-2"><i class="bi bi-activity"></i>Активность</a></li>
+      <li class="nav-item"><a href="#" data-tab="manage" class="nav-link d-flex align-items-center gap-2"><i class="bi bi-gear-wide-connected"></i>Управление</a></li>
+    </ul>
+    <hr class="my-3">
+    <ul class="nav flex-column">
+      <li class="nav-item"><a class="nav-link d-flex align-items-center gap-2" href="index.html#login"><i class="bi bi-door-closed"></i>Выйти</a></li>
+    </ul>
+  </nav>
+
+  <section class="col-md-9 col-lg-10 px-md-4 pb-4">
+    <div class="d-flex justify-content-between flex-wrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+      <div>
+        <h1 class="h2 mb-1">Сервер <span data-f="id"></span> <span class="fs-6 align-middle"><span id="badge"></span></span></h1>
+        <div class="small text-body-secondary">Время работы: <span data-f="up"></span></div>
+      </div>
+      <div class="btn-group mb-2 mb-md-0">
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="reboot" data-act="reboot"><i class="bi bi-arrow-repeat"></i> Перезагрузить</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-act="power"><i class="bi bi-power"></i> <span id="power-text"></span></button>
+      </div>
+    </div>
+
+    <div data-panel="overview">
+      <div class="row row-cols-2 row-cols-md-4 g-3 mb-4">
+        <div class="col"><div class="card"><div class="card-body">
+          <div class="text-body-secondary"><i class="bi bi-cpu me-1"></i>Процессор</div>
+          <div class="h3 mb-2" data-f="cpu"></div>
+          <div class="progress" role="progressbar" aria-label="Процессор" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar bg-white" data-bar="cpu"></div></div>
+        </div></div></div>
+        <div class="col"><div class="card"><div class="card-body">
+          <div class="text-body-secondary"><i class="bi bi-memory me-1"></i>Память</div>
+          <div class="h3 mb-2" data-f="ram"></div>
+          <div class="progress" role="progressbar" aria-label="Память" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar bg-white" data-bar="ram"></div></div>
+        </div></div></div>
+        <div class="col"><div class="card"><div class="card-body">
+          <div class="text-body-secondary"><i class="bi bi-device-ssd me-1"></i>Диск</div>
+          <div class="h3 mb-2" data-f="disk"></div>
+          <div class="progress" role="progressbar" aria-label="Диск" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar bg-white" data-bar="disk"></div></div>
+        </div></div></div>
+        <div class="col"><div class="card"><div class="card-body">
+          <div class="text-body-secondary"><i class="bi bi-hdd-network me-1"></i>Сеть</div>
+          <div class="h3 mb-2" data-f="net"></div>
+          <div class="progress" role="progressbar" aria-label="Сеть" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar bg-white" data-bar="net"></div></div>
+        </div></div></div>
+      </div>
+
+      <div class="row row-cols-1 row-cols-md-3 g-3 mb-4">
+        <div class="col"><div class="card h-100"><div class="card-body">
+          <div class="text-body-secondary">Расположение</div><div class="h5 mb-0" data-f="loc"></div><div class="small text-body-secondary" data-f="os"></div>
+        </div></div></div>
+        <div class="col"><div class="card h-100"><div class="card-body">
+          <div class="text-body-secondary">Цена</div><div class="h5 mb-0" data-f="price"></div><div class="small text-body-secondary" data-f="priceSub"></div>
+        </div></div></div>
+        <div class="col"><div class="card h-100"><div class="card-body">
+          <div class="text-body-secondary">Следующий платёж</div><div class="h5 mb-0" data-f="next"></div><div class="small text-body-secondary" data-f="left"></div>
+        </div></div></div>
+      </div>
+
+      <h2 class="h5">Последние события</h2>
+      <ul class="list-group mb-4" id="ev-short"></ul>
+      <a href="#" id="to-activity">Вся активность</a>
+    </div>
+
+    <div data-panel="network">
+      <div class="card narrow"><div class="card-body">
+        <h2 class="h5 mb-3">Сеть и доступ</h2>
+        <label class="form-label text-body-secondary mb-1"><i class="bi bi-globe me-1"></i>IPv4</label>
+        <div class="input-group mb-3"><input class="form-control font-monospace" readonly data-f="ip4"><button type="button" class="btn btn-outline-secondary" aria-label="Копировать" data-copy><i class="bi bi-clipboard"></i></button></div>
+        <label class="form-label text-body-secondary mb-1"><i class="bi bi-wifi me-1"></i>IPv6</label>
+        <div class="input-group mb-3"><input class="form-control font-monospace" readonly data-f="ip6"><button type="button" class="btn btn-outline-secondary" aria-label="Копировать" data-copy><i class="bi bi-clipboard"></i></button></div>
+        <label class="form-label text-body-secondary mb-1"><i class="bi bi-person me-1"></i>Логин</label>
+        <div class="input-group mb-3"><input class="form-control font-monospace" readonly value="root"><button type="button" class="btn btn-outline-secondary" aria-label="Копировать" data-copy><i class="bi bi-clipboard"></i></button></div>
+        <label class="form-label text-body-secondary mb-1" for="pw"><i class="bi bi-key me-1"></i>Пароль</label>
+        <div class="input-group">
+          <input id="pw" type="password" class="form-control font-monospace" readonly>
+          <button type="button" class="btn btn-outline-secondary" id="pw-eye" aria-label="Показать пароль"><i class="bi bi-eye"></i></button>
+          <button type="button" class="btn btn-outline-secondary" aria-label="Копировать" data-copy><i class="bi bi-clipboard"></i></button>
+        </div>
+      </div></div>
+    </div>
+
+    <div data-panel="console">
+      <div id="con-on">
+        <pre class="bg-black border rounded p-3 font-monospace small" id="con"></pre>
+        <div class="small text-body-secondary">Демонстрационная консоль, команды выполнять нельзя.</div>
+      </div>
+      <div class="alert alert-secondary" id="con-off">Сервер остановлен. Включите его, чтобы открыть консоль.</div>
+    </div>
+
+    <div data-panel="backups">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 mb-0">Резервные копии</h2>
+        <button type="button" class="btn btn-light btn-sm" data-act="backup"><i class="bi bi-cloud-arrow-up me-1"></i>Создать бэкап</button>
+      </div>
+      <div class="table-responsive"><table class="table table-striped table-sm">
+        <thead><tr><th scope="col">Дата</th><th scope="col">Размер</th></tr></thead>
+        <tbody id="bk-rows"></tbody>
+      </table></div>
+    </div>
+
+    <div data-panel="activity">
+      <h2 class="h5">Активность</h2>
+      <ul class="list-group mb-4" id="ev-all"></ul>
+    </div>
+
+    <div data-panel="manage">
+      <h2 class="h5 mb-3">Управление услугой</h2>
+      <dl class="row narrow">
+        <dt class="col-sm-5 fw-normal text-body-secondary">ID услуги</dt><dd class="col-sm-7" data-f="sid"></dd>
+        <dt class="col-sm-5 fw-normal text-body-secondary">Тариф</dt><dd class="col-sm-7" data-f="plan"></dd>
+        <dt class="col-sm-5 fw-normal text-body-secondary">Операционная система</dt><dd class="col-sm-7" data-f="os"></dd>
+        <dt class="col-sm-5 fw-normal text-body-secondary">Дата начала</dt><dd class="col-sm-7" data-f="start"></dd>
+        <dt class="col-sm-5 fw-normal text-body-secondary">Следующий платёж</dt><dd class="col-sm-7" data-f="next"></dd>
+      </dl>
+      <div class="d-flex gap-2 flex-wrap">
+        <button type="button" class="btn btn-outline-light" data-act="reinstall">Переустановить ОС</button>
+        <button type="button" class="btn btn-outline-danger" data-act="delete">Удалить сервер</button>
+      </div>
+    </div>
+  </section>
+</div></div>
+</main>
+
+<div class="container"><footer class="d-flex flex-wrap justify-content-between align-items-center py-3 my-4 border-top">
+  <div class="col-md-4 d-flex align-items-center">
+    <a href="index.html#home" class="mb-3 me-2 mb-md-0 text-body-secondary text-decoration-none lh-1" aria-label="HostVPS"><i class="bi bi-cpu fs-3"></i></a>
+    <span class="mb-3 mb-md-0 text-body-secondary">© 2026 HostVPS</span>
+  </div>
+  <ul class="nav col-md-4 justify-content-end list-unstyled d-flex">
+    <li class="ms-3"><a class="text-body-secondary" href="index.html#home" aria-label="Telegram"><i class="bi bi-telegram fs-4"></i></a></li>
+    <li class="ms-3"><a class="text-body-secondary" href="index.html#home" aria-label="Instagram"><i class="bi bi-instagram fs-4"></i></a></li>
+  </ul>
+</footer></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const DB_KEY = 'hostvps_db_v1';
+function seedDb() {
+  const now = Date.now(), H = 36e5, D = 24 * H;
+  const ago = h => new Date(now - h * H).toISOString();
+  const toUtc = s => {
+    const [d, t] = s.split(' '), [dd, mm, yy] = d.split('.'), [hh, mi] = t.split(':');
+    return new Date(Date.UTC(+yy, mm - 1, +dd, +hh, +mi)).toISOString();
+  };
+  const db = {
+    users: [{ id: 1, email: 'name@example.com', password: 'password', full_name: 'Демо-пользователь', role: 'user', balance: 2250, created_at: ago(24 * 70), is_active: true }],
+    servers: [], events: [], backups: [], txs: [],
+    next: { user: 2, server: 1, event: 1, backup: 1, tx: 1 }
+  };
+  const raw = [
+    ['fra-01', 'core-2', 'Germany DC1', 'Ubuntu Server 24.04 LTS', '203.0.113.14', '2001:db8:a1::1/64', 10, 18 * 24 + 19,
+      [['Создан резервный бэкап', 11], ['Сервер перезагружен', 27], ['Оплачен тариф Core-2', 24 * 39]], [[3.1, 11], [3.0, 35]]],
+    ['ams-02', 'core-1-lite', 'Netherlands DC1', 'Debian 12 Bookworm', '203.0.113.52', '2001:db8:b2::1/64', 23, 7 * 24 + 2,
+      [['Создан резервный бэкап', 11], ['Оплачен тариф Core-1 Lite', 24 * 26]], [[1.3, 11]]],
+    ['fra-03', 'core-1', 'Germany DC2', 'Ubuntu Server 22.04 LTS', '198.51.100.7', '2001:db8:c3::1/64', 5, null,
+      [['Сервер выключен', 48], ['Оплачен тариф Core-1', 24 * 45]], [[1.5, 24 * 16]]]
+  ];
+  for (const [name, plan, loc, os, ip4, ip6, days, up, evs, bks] of raw) {
+    const id = db.next.server++;
+    db.servers.push({
+      id, user_id: 1, plan_slug: plan, name, location: loc, os, is_on: up !== null, ip4, ip6,
+      backups: false, extra_ips: 0, extra_ip4: [], ssh_keys: [], period: 'month', auto_renew: true,
+      is_suspended: false, root_password: 'DemoRootPwd1234567890abcd', started_at: up !== null ? ago(up) : null,
+      created_at: ago(24 * 70), updated_at: null, next_payment: new Date(now + days * D).toISOString()
+    });
+    for (const [text, h] of evs) db.events.push({ id: db.next.event++, server_id: id, text, created_at: ago(h) });
+    for (const [gb, h] of bks) db.backups.push({ id: db.next.backup++, server_id: id, size_gb: gb, kind: 'manual', created_at: ago(h) });
+  }
+  const CARD = 'Оплата банковской картой', SBP = 'Оплата через СБП / QR-код';
+  const rawTxs = [
+    ['topup', 500, 'pending', CARD, '25.11.2026 10:12', 'card'],
+    ['topup', 2000, 'completed', SBP, '24.11.2026 18:40', 'sbp'],
+    ['topup', 1000, 'failed', CARD, '20.11.2026 11:05', 'card'],
+    ['payment', -450, 'completed', 'Продление VPS ams-02 (#25317), 1 мес.', '18.11.2026 09:30', null],
+    ['payment', -900, 'completed', 'Продление VPS fra-01 (#24861), 1 мес.', '05.11.2026 17:04', null],
+    ['topup', 3000, 'completed', SBP, '05.11.2026 17:03', 'sbp'],
+    ['payment', -540, 'completed', 'Продление VPS fra-03 (#25902), 1 мес.', '30.10.2026 12:00', null],
+    ['payment', -450, 'completed', 'Продление VPS ams-02 (#25317), 1 мес.', '18.10.2026 09:30', null],
+    ['payment', -900, 'completed', 'Продление VPS fra-01 (#24861), 1 мес.', '05.10.2026 17:04', null],
+    ['topup', 1500, 'completed', SBP, '05.10.2026 17:03', 'sbp']
+  ];
+  for (const [type, amount, status, description, date, method] of rawTxs) {
+    db.txs.push({ id: db.next.tx++, user_id: 1, server_id: null, type, amount, status, description, method, created_at: toUtc(date) });
+  }
+  return db;
+}
+function loadDb() {
+  let db;
+  try { db = JSON.parse(localStorage.getItem(DB_KEY)); } catch (e) {}
+  if (db) return db;
+  db = seedDb();
+  saveDb(db);
+  return db;
+}
+function saveDb(db) {
+  try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {}
+}
+function currentUser(db) {
+  const m = /^session\.(\d+)\./.exec(localStorage.getItem('token') || '');
+  if (!m) return null;
+  const u = db.users.find(x => x.id === +m[1]);
+  return u && u.is_active !== false ? u : null;
+}
+function requireUser(db) {
+  const u = currentUser(db);
+  if (!u) {
+    localStorage.removeItem('token');
+    if (!/index\.html$/i.test(location.pathname)) location.href = 'index.html#login';
+    throw new Error('Требуется вход');
+  }
+  return u;
+}
+
+const PLANS = [
+  { slug: 'core-1-lite', name: 'Core-1 Lite', price: 450, cpu: 1, ram: 1, disk: 30 },
+  { slug: 'core-1', name: 'Core-1', price: 540, cpu: 1, ram: 2, disk: 30 },
+  { slug: 'core-2', name: 'Core-2', price: 900, cpu: 2, ram: 4, disk: 60 }
+];
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rub = n => (+n).toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + '\u00a0₽';
+const daysLeft = date => Math.ceil((new Date(date) - Date.now()) / 864e5);
+function daysWord(n) {
+  const last = n % 10, last2 = n % 100;
+  if (last === 1 && last2 !== 11) return n + ' день';
+  if (last >= 2 && last <= 4 && (last2 < 12 || last2 > 14)) return n + ' дня';
+  return n + ' дней';
+}
+const dueText = date => new Date(date) < Date.now() ? 'Просрочено' : 'Через ' + daysWord(daysLeft(date));
+const fmtDate = d => new Date(d).toLocaleString('ru-RU', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).replace(' г.', '');
+function uptime(since) {
+  if (!since) return '—';
+  const hours = Math.floor((Date.now() - new Date(since)) / 36e5);
+  return `${Math.floor(hours / 24)}д ${hours % 24}ч`;
+}
+
+const planBySlug = slug => PLANS.find(p => p.slug === slug);
+const iso = ms => new Date(ms).toISOString();
+
+function genPassword() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+    const nums = crypto.getRandomValues(new Uint32Array(24));
+    return Array.from(nums, n => chars[n % chars.length]).join('');
+  }
+  return Array.from({ length: 24 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+}
+
+function diskUsed(server) {
+  const p = planBySlug(server.plan_slug);
+  return Math.round(p.disk * (0.25 + 0.15 * (server.id % 3)));
+}
+function seededRng(seed) {
+  let t = seed >>> 0;
+  return () => {
+    t += 0x6D2B79F5;
+    let r = Math.imul(t ^ (t >>> 15), 1 | t);
+    r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function statsFor(server) {
+  const used = diskUsed(server);
+  if (!server.is_on) return { cpu: 0, ram_used: 0, disk_used: used, net: 0 };
+  const p = planBySlug(server.plan_slug);
+  const rnd = seededRng(server.id * 100000 + Math.floor(Date.now() / 30000));
+  return {
+    cpu: 5 + Math.floor(rnd() * 56),
+    ram_used: Math.round(p.ram * (0.2 + rnd() * 0.4) * 10) / 10,
+    disk_used: used,
+    net: 1 + Math.floor(rnd() * 40)
+  };
+}
+function toServer(s) {
+  const p = planBySlug(s.plan_slug);
+  return { ...s, plan: p, extra_ip4: [...(s.extra_ip4 || [])], ssh_keys: [...(s.ssh_keys || [])] };
+}
+
+(function initServer() {
+  const TABS = ['overview', 'network', 'console', 'backups', 'activity', 'manage'];
+  let cur, stats, events, backups, tab = 'overview';
+
+  const $ = id => document.getElementById(id);
+  const fmt = n => String(n).replace('.', ',');
+  const db0 = loadDb();
+  let user;
+  try { user = requireUser(db0); } catch (e) { return; }
+
+  const eventItem = e =>
+    `<li class="list-group-item d-flex justify-content-between align-items-center">${esc(e.text)}<span class="text-body-secondary small">${fmtDate(e.created_at)}</span></li>`;
+  const addEvent = (db, serverId, text, now) => {
+    db.events.push({ id: db.next.event++, server_id: serverId, text, created_at: iso(now) });
+  };
+
+  function load(id) {
+    const db = loadDb();
+    const u = requireUser(db);
+    const raw = db.servers.find(s => s.id === +id && s.user_id === u.id);
+    if (!raw) throw new Error('Сервер не найден');
+    cur = toServer(raw);
+    stats = statsFor(raw);
+    events = db.events.filter(e => e.server_id === raw.id)
+      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at) || b.id - a.id)
+      .map(e => ({ id: e.id, text: e.text, created_at: e.created_at }));
+    backups = db.backups.filter(b => b.server_id === raw.id)
+      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at) || b.id - a.id)
+      .map(b => ({ id: b.id, size_gb: b.size_gb, kind: b.kind, created_at: b.created_at }));
+  }
+
+  function render() {
+    const s = cur, st = stats;
+
+    const text = {
+      id: s.name, sid: s.id, plan: s.plan.name, os: s.os, loc: s.location, ip4: s.ip4, ip6: s.ip6,
+      next: fmtDate(s.next_payment), start: fmtDate(s.created_at), up: uptime(s.started_at),
+      price: rub(s.plan.price * (s.backups ? 1.2 : 1) + 180 * s.extra_ips), priceSub: 'в месяц, тариф ' + s.plan.name, left: dueText(s.next_payment),
+      cpu: st.cpu + '%', ram: `${fmt(st.ram_used)} из ${s.plan.ram} GB`, disk: `${st.disk_used} из ${s.plan.disk} GB`, net: st.net + ' Mbps'
+    };
+    const bar = {
+      cpu: st.cpu, ram: Math.round(st.ram_used / s.plan.ram * 100), disk: Math.round(st.disk_used / s.plan.disk * 100), net: Math.min(100, Math.round(st.net / 4))
+    };
+
+    document.querySelectorAll('[data-f]').forEach(e => e[e.tagName === 'INPUT' ? 'value' : 'textContent'] = text[e.dataset.f]);
+    document.querySelectorAll('[data-bar]').forEach(e => {
+      e.style.width = bar[e.dataset.bar] + '%';
+      e.parentElement.setAttribute('aria-valuenow', bar[e.dataset.bar]);
+    });
+    $('pw').value = s.root_password;
+
+    document.querySelectorAll('[data-panel]').forEach(e => e.hidden = e.dataset.panel !== tab);
+    document.querySelectorAll('#srv-nav a').forEach(a => {
+      const active = a.dataset.tab === tab;
+      a.href = `#${s.id}/${a.dataset.tab}`;
+      a.classList.toggle('active', active);
+      a.classList.toggle('fw-bold', active);
+      if (active) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    $('to-activity').href = `#${s.id}/activity`;
+
+    $('badge').textContent = s.is_on ? 'Работает' : 'Остановлен';
+    $('badge').className = 'badge ' + (s.is_on ? 'text-bg-success' : 'text-bg-secondary');
+    $('reboot').disabled = !s.is_on;
+    $('power-text').textContent = s.is_on ? 'Выключить' : 'Включить';
+
+    $('ev-short').innerHTML = events.slice(0, 3).map(eventItem).join('');
+    $('ev-all').innerHTML = events.map(eventItem).join('');
+    $('bk-rows').innerHTML = backups.map(b => `<tr><td>${fmtDate(b.created_at)}</td><td>${fmt(b.size_gb)} GB</td></tr>`).join('');
+    $('con-on').hidden = !s.is_on;
+    $('con-off').hidden = s.is_on;
+    $('con').textContent = `root@${s.name}:~# uptime
+ up ${uptime(s.started_at)}, load average: 0.21, 0.18, 0.15
+root@${s.name}:~# df -h /
+Filesystem  Size  Used  Avail
+/dev/vda1   ${s.plan.disk}G   ${st.disk_used}G   ${s.plan.disk - st.disk_used}G
+root@${s.name}:~# `;
+  }
+
+  function act(a) {
+    try {
+      const db = loadDb();
+      const u = requireUser(db);
+      const server = db.servers.find(s => s.id === cur.id && s.user_id === u.id);
+      if (!server) throw new Error('Сервер не найден');
+      const now = Date.now();
+
+      if (a === 'reboot') {
+        if (!server.is_on) throw new Error('Сервер выключен, перезагружать нечего');
+        server.started_at = iso(now);
+        addEvent(db, server.id, 'Сервер перезагружен', now);
+      }
+      if (a === 'power') {
+        if (server.is_on) {
+          server.is_on = false;
+          server.started_at = null;
+          addEvent(db, server.id, 'Сервер выключен', now);
+        } else {
+          if (server.is_suspended) throw new Error('Сервер приостановлен из-за неоплаты. Продлите сервер, чтобы запустить его снова');
+          server.is_on = true;
+          server.started_at = iso(now);
+          addEvent(db, server.id, 'Сервер включён', now);
+        }
+      }
+      if (a === 'backup') {
+        const count = db.backups.filter(b => b.server_id === server.id).length;
+        if (count >= 30) throw new Error('Достигнут лимит резервных копий (30)');
+        db.backups.push({
+          id: db.next.backup++, server_id: server.id,
+          size_gb: Math.round(diskUsed(server) * 0.14 * 10) / 10, kind: 'manual', created_at: iso(now)
+        });
+        addEvent(db, server.id, 'Создан резервный бэкап', now);
+      }
+      if (a === 'reinstall') {
+        if (!confirm(`Переустановить ${server.os} на ${server.name}? Все данные на диске будут удалены.`)) return;
+        server.os = String(server.os).trim();
+        server.root_password = genPassword();
+        server.started_at = server.is_on ? iso(now) : null;
+        addEvent(db, server.id, `Запущена переустановка ОС: ${server.os}`, now);
+      }
+      if (a === 'delete') {
+        if (!confirm(`Удалить сервер ${server.name}? Это действие нельзя отменить.`)) return;
+        db.servers = db.servers.filter(s => s.id !== server.id);
+        db.events = db.events.filter(e => e.server_id !== server.id);
+        db.backups = db.backups.filter(b => b.server_id !== server.id);
+        saveDb(db);
+        location.href = 'cabinet.html';
+        return;
+      }
+
+      server.updated_at = iso(now);
+      saveDb(db);
+      load(server.id);
+      render();
+    } catch (e) { alert(e.message); }
+  }
+
+  function copyVal(btn) {
+    if (navigator.clipboard) navigator.clipboard.writeText(btn.closest('.input-group').querySelector('input').value);
+    btn.innerHTML = '<i class="bi bi-check2"></i>';
+    setTimeout(() => btn.innerHTML = '<i class="bi bi-clipboard"></i>', 1200);
+  }
+
+  function togglePw() { $('pw').type = $('pw').type === 'password' ? 'text' : 'password'; }
+
+  document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => act(b.dataset.act));
+  document.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => copyVal(b));
+  $('pw-eye').onclick = togglePw;
+
+  function route() {
+    const [id, t] = location.hash.slice(1).split('/');
+    tab = TABS.includes(t) ? t : 'overview';
+    try {
+      if (!cur || String(cur.id) !== id) load(id);
+    } catch (e) { location.href = 'cabinet.html'; return; }
+    render();
+    window.scrollTo(0, 0);
+  }
+  addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Пополнение баланса — HostVPS</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="cabinet">
+
+<header class="topbar">
+  <a href="index.html#home" class="logo">HostVPS</a>
+  <nav aria-label="Основное меню">
+    <ul class="menu">
+      <li><a href="index.html#home">Главная</a></li>
+      <li><a href="index.html#pricing">Тарифы</a></li>
+      <li><a href="index.html#about">О нас</a></li>
+      <li><a href="cabinet.html" aria-current="page">Кабинет</a></li>
+      <li><a href="transactions.html">Транзакции</a></li>
+    </ul>
+  </nav>
+  <div class="user"><span id="user-email"></span> <a href="index.html#login">Выйти</a></div>
+</header>
+
+<main class="wrap">
+  <form class="panel" id="topup-form">
+    <h2 class="title">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+      Пополнить баланс
+    </h2>
+    <p class="sub">Выберите способ платежа и сумму для пополнения вашего аккаунта</p>
+
+    <label class="group" for="sum">Сумма</label>
+    <div class="money">
+      <span>₽</span>
+      <input id="sum" type="number" min="100" max="100000" step="1" placeholder="0" autocomplete="off">
+    </div>
+    <p class="note">Минимум: 100 ₽</p>
+
+    <p class="group">Быстрые суммы</p>
+    <div class="chips">
+      <button type="button" class="chip" data-sum="100">100 ₽</button>
+      <button type="button" class="chip" data-sum="250">250 ₽</button>
+      <button type="button" class="chip" data-sum="500">500 ₽</button>
+      <button type="button" class="chip" data-sum="1000">1 000 ₽</button>
+      <button type="button" class="chip" data-sum="2000">2 000 ₽</button>
+      <button type="button" class="chip" data-sum="3000">3 000 ₽</button>
+      <button type="button" class="chip" data-sum="5000">5 000 ₽</button>
+      <button type="button" class="chip" data-sum="10000">10 000 ₽</button>
+    </div>
+
+    <p class="group">Способ оплаты</p>
+    <div class="methods">
+      <label class="method">
+        <span class="ico">CARD</span>
+        <span><strong>Банковская карта <span class="fee">3%</span></strong><small>Visa, Mastercard и МИР</small></span>
+        <input type="radio" name="method" value="card">
+      </label>
+      <label class="method">
+        <span class="ico">СБП</span>
+        <span><strong>СБП / QR-код <span class="fee">1%</span></strong><small>Оплата через СБП или по QR-коду</small></span>
+        <input type="radio" name="method" value="sbp">
+      </label>
+      <label class="method">
+        <span class="ico">USDT</span>
+        <span><strong>Криптовалюты <span class="fee">2%</span></strong><small>USDT, TON, BTC, ETH и другие</small></span>
+        <input type="radio" name="method" value="crypto">
+      </label>
+    </div>
+
+    <p class="error" id="topup-error" hidden></p>
+
+    <button type="submit" class="btn primary pay" id="pay" disabled>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+      Пополнить баланс
+    </button>
+    <p class="terms">Нажимая «Пополнить баланс», вы соглашаетесь с <a href="#">Условиями обслуживания</a>, <a href="#">Политикой конфиденциальности</a> и <a href="#">Политикой возврата</a>.</p>
+  </form>
+</main>
+
+<footer class="footer">© 2026 HostVPS</footer>
+
+<script>
+const DB_KEY = 'hostvps_db_v1';
+function seedDb() {
+  const now = Date.now(), H = 36e5, D = 24 * H;
+  const ago = h => new Date(now - h * H).toISOString();
+  const toUtc = s => {
+    const [d, t] = s.split(' '), [dd, mm, yy] = d.split('.'), [hh, mi] = t.split(':');
+    return new Date(Date.UTC(+yy, mm - 1, +dd, +hh, +mi)).toISOString();
+  };
+  const db = {
+    users: [{ id: 1, email: 'name@example.com', password: 'password', full_name: 'Демо-пользователь', role: 'user', balance: 2250, created_at: ago(24 * 70), is_active: true }],
+    servers: [], events: [], backups: [], txs: [],
+    next: { user: 2, server: 1, event: 1, backup: 1, tx: 1 }
+  };
+  const raw = [
+    ['fra-01', 'core-2', 'Germany DC1', 'Ubuntu Server 24.04 LTS', '203.0.113.14', '2001:db8:a1::1/64', 10, 18 * 24 + 19,
+      [['Создан резервный бэкап', 11], ['Сервер перезагружен', 27], ['Оплачен тариф Core-2', 24 * 39]], [[3.1, 11], [3.0, 35]]],
+    ['ams-02', 'core-1-lite', 'Netherlands DC1', 'Debian 12 Bookworm', '203.0.113.52', '2001:db8:b2::1/64', 23, 7 * 24 + 2,
+      [['Создан резервный бэкап', 11], ['Оплачен тариф Core-1 Lite', 24 * 26]], [[1.3, 11]]],
+    ['fra-03', 'core-1', 'Germany DC2', 'Ubuntu Server 22.04 LTS', '198.51.100.7', '2001:db8:c3::1/64', 5, null,
+      [['Сервер выключен', 48], ['Оплачен тариф Core-1', 24 * 45]], [[1.5, 24 * 16]]]
+  ];
+  for (const [name, plan, loc, os, ip4, ip6, days, up, evs, bks] of raw) {
+    const id = db.next.server++;
+    db.servers.push({
+      id, user_id: 1, plan_slug: plan, name, location: loc, os, is_on: up !== null, ip4, ip6,
+      backups: false, extra_ips: 0, extra_ip4: [], ssh_keys: [], period: 'month', auto_renew: true,
+      is_suspended: false, root_password: 'DemoRootPwd1234567890abcd', started_at: up !== null ? ago(up) : null,
+      created_at: ago(24 * 70), updated_at: null, next_payment: new Date(now + days * D).toISOString()
+    });
+    for (const [text, h] of evs) db.events.push({ id: db.next.event++, server_id: id, text, created_at: ago(h) });
+    for (const [gb, h] of bks) db.backups.push({ id: db.next.backup++, server_id: id, size_gb: gb, kind: 'manual', created_at: ago(h) });
+  }
+  const CARD = 'Оплата банковской картой', SBP = 'Оплата через СБП / QR-код';
+  const rawTxs = [
+    ['topup', 500, 'pending', CARD, '25.11.2026 10:12', 'card'],
+    ['topup', 2000, 'completed', SBP, '24.11.2026 18:40', 'sbp'],
+    ['topup', 1000, 'failed', CARD, '20.11.2026 11:05', 'card'],
+    ['payment', -450, 'completed', 'Продление VPS ams-02 (#25317), 1 мес.', '18.11.2026 09:30', null],
+    ['payment', -900, 'completed', 'Продление VPS fra-01 (#24861), 1 мес.', '05.11.2026 17:04', null],
+    ['topup', 3000, 'completed', SBP, '05.11.2026 17:03', 'sbp'],
+    ['payment', -540, 'completed', 'Продление VPS fra-03 (#25902), 1 мес.', '30.10.2026 12:00', null],
+    ['payment', -450, 'completed', 'Продление VPS ams-02 (#25317), 1 мес.', '18.10.2026 09:30', null],
+    ['payment', -900, 'completed', 'Продление VPS fra-01 (#24861), 1 мес.', '05.10.2026 17:04', null],
+    ['topup', 1500, 'completed', SBP, '05.10.2026 17:03', 'sbp']
+  ];
+  for (const [type, amount, status, description, date, method] of rawTxs) {
+    db.txs.push({ id: db.next.tx++, user_id: 1, server_id: null, type, amount, status, description, method, created_at: toUtc(date) });
+  }
+  return db;
+}
+function loadDb() {
+  let db;
+  try { db = JSON.parse(localStorage.getItem(DB_KEY)); } catch (e) {}
+  if (db) return db;
+  db = seedDb();
+  saveDb(db);
+  return db;
+}
+function saveDb(db) {
+  try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {}
+}
+function currentUser(db) {
+  const m = /^session\.(\d+)\./.exec(localStorage.getItem('token') || '');
+  if (!m) return null;
+  const u = db.users.find(x => x.id === +m[1]);
+  return u && u.is_active !== false ? u : null;
+}
+function requireUser(db) {
+  const u = currentUser(db);
+  if (!u) {
+    localStorage.removeItem('token');
+    if (!/index\.html$/i.test(location.pathname)) location.href = 'index.html#login';
+    throw new Error('Требуется вход');
+  }
+  return u;
+}
+
+const TOPUP_LABELS = {
+  card: 'Оплата банковской картой',
+  sbp: 'Оплата через СБП / QR-код',
+  crypto: 'Оплата криптовалютой'
+};
+
+(function initTopup() {
+  const db = loadDb();
+  let user;
+  try { user = requireUser(db); } catch (e) { return; }
+  document.getElementById('user-email').textContent = user.email;
+
+  const form = document.getElementById('topup-form');
+  const sum = document.getElementById('sum');
+  const pay = document.getElementById('pay');
+
+  function check() {
+    const amountOk = +sum.value >= 100 && +sum.value <= 100000;
+    const methodOk = form.querySelector('input[name="method"]:checked') !== null;
+    pay.disabled = !(amountOk && methodOk);
+  }
+
+  document.querySelectorAll('[data-sum]').forEach(b => b.onclick = () => { sum.value = b.dataset.sum; check(); });
+  form.oninput = form.onchange = check;
+
+  form.onsubmit = e => {
+    e.preventDefault();
+    if (pay.disabled) return;
+    pay.disabled = true;
+    try {
+      const data = loadDb();
+      const u = requireUser(data);
+      const amount = +sum.value;
+      if (!Number.isFinite(amount) || amount < 100 || amount > 100000) throw new Error('Проверьте введённые данные');
+      const method = form.querySelector('input[name="method"]:checked').value;
+      if (!TOPUP_LABELS[method]) throw new Error('Проверьте введённые данные');
+      const saved = Math.round((amount + Number.EPSILON) * 100) / 100;
+      u.balance = Math.round((u.balance + saved + Number.EPSILON) * 100) / 100;
+      data.txs.push({
+        id: data.next.tx++, user_id: u.id, server_id: null, type: 'topup', amount: saved,
+        status: 'completed', description: TOPUP_LABELS[method], method, created_at: new Date().toISOString()
+      });
+      saveDb(data);
+      location.href = 'cabinet.html';
+    } catch (ex) {
+      document.getElementById('topup-error').textContent = ex.message;
+      document.getElementById('topup-error').hidden = false;
+      check();
+    }
+  };
+  check();
+})();
+</script>
+</body>
+</html>
